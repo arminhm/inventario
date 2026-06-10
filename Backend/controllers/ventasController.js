@@ -8,15 +8,15 @@ exports.getHistorial = async (req, res, next) => {
 
     let whereClause = {};
     if (fechaInicio && fechaFin) {
-      // Para cubrir todo el día, la fecha de fin debe incluir hasta el último milisegundo
+      // Para cubrir todo el día con la hora local del usuario
       whereClause.fecha = {
-        [Op.gte]: new Date(fechaInicio + 'T00:00:00.000Z'), // Inicio del día
-        [Op.lte]: new Date(fechaFin + 'T23:59:59.999Z')    // Fin del día
+        [Op.gte]: new Date(fechaInicio + 'T00:00:00'), // Inicio del día local
+        [Op.lte]: new Date(fechaFin + 'T23:59:59.999')   // Fin del día local
       };
     } else if (fechaInicio) {
-      whereClause.fecha = { [Op.gte]: new Date(fechaInicio + 'T00:00:00.000Z') };
+      whereClause.fecha = { [Op.gte]: new Date(fechaInicio + 'T00:00:00') };
     } else if (fechaFin) {
-      whereClause.fecha = { [Op.lte]: new Date(fechaFin + 'T23:59:59.999Z') };
+      whereClause.fecha = { [Op.lte]: new Date(fechaFin + 'T23:59:59.999') };
     }
 
     const { count, rows } = await Venta.findAndCountAll({

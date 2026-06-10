@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { api } from "../services/api";
 
+const formatLocalDateKey = (date) => {
+  const d = new Date(date);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export default function Dashboard({ onLogout, children }) {
   const [datosVentas, setDatosVentas] = useState([]);
   const [topProductos, setTopProductos] = useState([]);
@@ -14,8 +22,8 @@ export default function Dashboard({ onLogout, children }) {
       const inicio = new Date();
       inicio.setDate(hoy.getDate() - (rangoDias - 1));
 
-      const fechaInicio = inicio.toISOString().split('T')[0];
-      const fechaFin = hoy.toISOString().split('T')[0];
+      const fechaInicio = formatLocalDateKey(inicio);
+      const fechaFin = formatLocalDateKey(hoy);
 
       try {
         const res = await api.get("/ventas", { 
@@ -30,12 +38,13 @@ export default function Dashboard({ onLogout, children }) {
         for (let i = 0; i < rangoDias; i++) {
           const d = new Date(inicio);
           d.setDate(d.getDate() + i);
-          mapaDias[d.toISOString().split('T')[0]] = 0;
+          mapaDias[formatLocalDateKey(d)] = 0;
         }
 
         // Procesar totales por día y acumular ventas por producto
         ventas.forEach(v => {
-          const fecha = v.fecha.split('T')[0];
+          const d = new Date(v.fecha);
+          const fecha = formatLocalDateKey(d);
           if (mapaDias[fecha] !== undefined) {
             mapaDias[fecha] += parseFloat(v.total);
           }
