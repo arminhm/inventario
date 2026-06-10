@@ -54,7 +54,28 @@ exports.finalizarVenta = async (req, res, next) => {
 
   try {
     const { carrito, total, metodo_pago } = req.body;
-    const id_usuario = req.usuario.id;
+
+    // Intento robusto de obtener el ID del usuario desde diferentes posibles ubicaciones del middleware
+    const userSession = req.usuario || req.user || req.auth;
+    
+    let id_usuario = null;
+    if (userSession) {
+      // Extraemos el id si es objeto, o lo usamos directamente si es un valor
+      id_usuario = typeof userSession === 'object' 
+        ? (userSession.id || userSession.userId || userSession.sub) 
+        : userSession;
+    }
+
+    if (!id_usuario) {
+      console.error("❌ Error 401: No se detectó usuario.", {
+        headersAuth: req.headers && (req.headers.authorization || req.headers.Authorization),
+        req_usuario: req.usuario,
+        req_user: req.user,
+        req_auth: req.auth,
+      });
+      await transaction.rollback();
+      return res.status(401).json({ error: "Sesión no válida o usuario no identificado" });
+    }
 
     if (!carrito || !Array.isArray(carrito) || carrito.length === 0) {
       await transaction.rollback();
@@ -62,27 +83,37 @@ exports.finalizarVenta = async (req, res, next) => {
     }
 
     const venta = await Venta.create(
-      { id_usuario, total, metodo_pago: metodo_pago || 'otro' },
+      {
+        id_usuario: Number(id_usuario),
+        total: Number(total),
+        metodo_pago: metodo_pago || 'efectivo'
+      },
       { transaction }
     );
 
     for (const item of carrito) {
-      const producto = await Producto.findByPk(item.id, { transaction, lock: true });
+      // Buscamos el producto asegurando que el ID sea numérico (item.id o item.id_producto)
+      const productoId = Number(item.id || item.id_producto);
+      const producto = await Producto.findByPk(productoId, { transaction });
+
       if (!producto) {
-        await transaction.rollback();
-        return res.status(404).json({ error: `Producto con id ${item.id} no encontrado` });
+        throw new Error(`Producto ${productoId} no existe`);
       }
 
-      // El stock no debe impedir la venta.
-      // Siempre registramos la venta y actualizamos el inventario, incluso si queda negativo.
-      await producto.decrement({ cantidad: item.cantidad }, { transaction });
+      const cantidadVenta = Number(item.cantidad);
+      
+      // Actualizamos el stock (Sequelize restará el valor automáticamente)
+      await producto.decrement('cantidad', { 
+        by: cantidadVenta, 
+        transaction 
+      });
 
       await DetalleVenta.create(
         {
           id_venta: venta.id,
-          id_producto: producto.id,
-          cantidad: item.cantidad,
-          precio_unitario: item.precio,
+          id_producto: Number(producto.id),
+          cantidad: cantidadVenta,
+          precio_unitario: Number(item.precio),
         },
         { transaction }
       );
@@ -92,6 +123,7 @@ exports.finalizarVenta = async (req, res, next) => {
     res.json({ mensaje: "Venta completada con éxito", id_venta: venta.id });
   } catch (error) {
     await transaction.rollback();
+    console.error("DETALLE ERROR VENTA:", error); // Esto te dirá exactamente qué falló en tu terminal
     next(error);
   }
 };

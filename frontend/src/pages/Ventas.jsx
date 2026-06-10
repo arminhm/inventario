@@ -80,10 +80,11 @@ export default function Ventas({ userRol }) {
   const ejecutarRegistroVenta = async (metodo) => {
     setProcesando(true);
     try {
+      // Aseguramos que los datos del carrito tengan el formato numérico correcto antes de enviar
       await api.post("/finalizar-venta", {
-        carrito,
-        total: totalVenta,
-        metodo_pago: metodo
+        carrito: carrito.map(p => ({ ...p, cantidad: Number(p.cantidad), precio: Number(p.precio) })),
+        total: Number(totalVenta),
+        metodo_pago: metodo || 'efectivo'
       });
       return true;
     } catch (err) {
@@ -206,7 +207,7 @@ export default function Ventas({ userRol }) {
               <div className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-black text-lg text-slate-900 dark:text-white mb-1 uppercase tracking-tight">{p.nombre_producto}</p>
+                    <p className="font-black text-lg text-slate-900 dark:text-white mb-1 uppercase tracking-tight break-words leading-snug">{p.nombre_producto}</p>
                     <div className="flex flex-wrap gap-3 items-center text-brand-secondary text-xs uppercase tracking-wider font-bold">
                       <span>{p.modo_venta === "monto" ? "Por monto" : "Por unidad"}</span>
                       <span>{p.codigo ? `Código ${p.codigo}` : "Sin código"}</span>

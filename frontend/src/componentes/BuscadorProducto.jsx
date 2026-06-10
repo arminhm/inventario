@@ -264,10 +264,10 @@ export default function BuscadorProducto({ permitirCrear = true, onGoVentas, mod
                       <button
                         key={`folder-${cat}`}
                         onClick={() => setCategoriaActual(cat)}
-                        className="group rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/50 p-3 text-slate-900 hover:border-brand-primary hover:bg-white transition text-left flex items-center gap-2"
+                        className="group rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/50 p-3 text-slate-900 hover:border-brand-primary hover:bg-white transition text-left flex items-center gap-2 min-h-[72px]"
                       >
                         <span className="text-xl">📁</span>
-                        <p className="font-black text-xs uppercase tracking-tight truncate">{cat}</p>
+                        <p className="font-black text-xs uppercase tracking-tight break-words leading-tight">{cat}</p>
                       </button>
                     ))}
 
@@ -289,9 +289,9 @@ export default function BuscadorProducto({ permitirCrear = true, onGoVentas, mod
                             if (onGoVentas) onGoVentas();
                           }
                         }}
-                        className="group rounded-2xl border border-teal-100 bg-teal-50/30 p-3 text-slate-900 hover:border-brand-primary hover:bg-white transition text-left shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                        className="group rounded-2xl border border-teal-100 bg-teal-50/30 p-3 text-slate-900 hover:border-brand-primary hover:bg-white transition text-left shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-primary min-h-[72px]"
                       >
-                        <p className="font-bold text-sm leading-tight truncate">{p.nombre_producto}</p>
+                        <p className="font-bold text-sm leading-tight break-words">{p.nombre_producto}</p>
                         <p className="text-teal-600 font-black text-[10px] mt-0.5">{p.modo_venta === "monto" ? "MONTO" : `$${p.precio}`}</p>
                       </button>
                     ))}
