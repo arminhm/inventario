@@ -9,6 +9,7 @@ export default function Inventario() {
 
   const [modo, setModo] = useState("nombre");
   const [term, setTerm] = useState("");
+  const [ordenStock, setOrdenStock] = useState(null); // null | 'asc' | 'desc'
   const [seleccionado, setSeleccionado] = useState(null);
   const [historial, setHistorial] = useState([]);
   const [mensaje, setMensaje] = useState("");
@@ -103,15 +104,22 @@ export default function Inventario() {
 
   const productosFiltrados = useMemo(() => {
     const q = term.trim().toLowerCase();
-    if (!q) return productos;
+    let base = q 
+      ? productos.filter((p) => 
+          modo === "codigo" 
+            ? p.codigo?.toLowerCase().includes(q) 
+            : p.nombre_producto?.toLowerCase().includes(q)
+        )
+      : [...productos];
 
-    return productos.filter((producto) => {
-      if (modo === "codigo") {
-        return producto.codigo?.toLowerCase().includes(q);
-      }
-      return producto.nombre_producto?.toLowerCase().includes(q);
-    });
-  }, [productos, term, modo]);
+    if (ordenStock === "desc") {
+      base.sort((a, b) => b.cantidad - a.cantidad);
+    } else if (ordenStock === "asc") {
+      base.sort((a, b) => a.cantidad - b.cantidad);
+    }
+
+    return base;
+  }, [productos, term, modo, ordenStock]);
 
   const cargarHistorial = async (id) => {
     try {
@@ -183,10 +191,6 @@ export default function Inventario() {
 
   const handleAjustarStock = async (producto, cantidadAgregar) => {
     const nuevoStock = producto.cantidad + cantidadAgregar;
-    if (nuevoStock < 0) {
-      setMensaje("No se puede tener stock negativo");
-      return;
-    }
 
     setLoading(true);
     try {
@@ -248,6 +252,20 @@ export default function Inventario() {
                 className="px-5 py-3 rounded-3xl bg-slate-100 dark:bg-slate-700 hover:bg-red-500 hover:text-white dark:hover:bg-red-600 transition text-slate-600 dark:text-slate-200"
               >
                 🗑️ Limpiar
+              </button>
+              <button
+                onClick={() => {
+                  if (ordenStock === null) setOrdenStock("desc");
+                  else if (ordenStock === "desc") setOrdenStock("asc");
+                  else setOrdenStock(null);
+                }}
+                className={`px-5 py-3 rounded-3xl transition-all font-black text-[10px] uppercase tracking-widest flex items-center gap-2 shadow-sm active:scale-95 ${
+                  ordenStock 
+                  ? "bg-teal-600 text-white border border-teal-500" 
+                  : "bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-teal-100 dark:border-slate-700 hover:bg-teal-50"
+                }`}
+              >
+                📦 Stock {ordenStock === "desc" ? "↓" : ordenStock === "asc" ? "↑" : "•"}
               </button>
             </div>
           </div>

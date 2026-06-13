@@ -1,6 +1,59 @@
 const { Producto, Venta, DetalleVenta, Usuario, sequelize } = require("../models");
 const { Op } = require("sequelize"); // Importamos el operador Op de Sequelize
 
+exports.getVentasDetalladas = async (req, res, next) => {
+  try {
+    const { fechaInicio, fechaFin } = req.query;
+    let whereVenta = {};
+
+    // Filtro de fecha flexible para día, mes o año
+    if (fechaInicio && fechaFin) {
+      whereVenta.fecha = {
+        [Op.gte]: new Date(fechaInicio + 'T00:00:00'),
+        [Op.lte]: new Date(fechaFin + 'T23:59:59.999')
+      };
+    } else if (fechaInicio) {
+      whereVenta.fecha = { [Op.gte]: new Date(fechaInicio + 'T00:00:00') };
+    }
+
+    const rows = await DetalleVenta.findAll({
+      include: [
+        { 
+          model: Producto, 
+          attributes: ["nombre_producto", "codigo"] 
+        },
+        { 
+          model: Venta, 
+          attributes: ["fecha", "metodo_pago"],
+          where: whereVenta 
+        }
+      ],
+      order: [[Venta, 'fecha', 'DESC']]
+    });
+
+    // Aplanamos la respuesta para que el Frontend no tenga problemas de acceso
+    const reportePlano = rows.map(row => {
+      const item = row.toJSON();
+      // Los logs muestran que Sequelize usa 'Ventum' como alias de la relación
+      const ventaData = item.Ventum || item.Venta || item.venta || {};
+
+      return {
+        id: item.id,
+        cantidad: item.cantidad,
+        precio_unitario: item.precio_unitario,
+        nombre_producto: item.Producto?.nombre_producto || 'Producto sin nombre',
+        codigo: item.Producto?.codigo || 'S/C',
+        fecha: ventaData.fecha,
+        metodo_pago: ventaData.metodo_pago
+      };
+    });
+
+    res.json(reportePlano);
+  } catch (error) {
+    next(error);
+  }
+};
+
 exports.getHistorial = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, fechaInicio, fechaFin } = req.query; // Obtenemos los nuevos parámetros de fecha

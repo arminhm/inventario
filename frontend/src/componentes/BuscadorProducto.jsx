@@ -227,7 +227,11 @@ export default function BuscadorProducto({ permitirCrear = true, onGoVentas, mod
                       <div className="flex items-center justify-between gap-4">
                         <div>
                           <p className="font-bold text-slate-900 text-base">{p.nombre_producto}</p>
-                          <p className="text-slate-500 text-sm mt-1">{p.modo_venta === "monto" ? "Por monto" : "Por unidad"}</p>
+                          <p className="text-slate-500 text-sm mt-1">
+                            {p.modo_venta === "monto" 
+                              ? (p.codigo ? "Por monto" : `Por monto - $${p.precio}`) 
+                              : "Por unidad"}
+                          </p>
                         </div>
                         <span className="text-slate-200 font-black text-right text-sm">{p.codigo ? `Código ${p.codigo}` : "Sin código"}</span>
                       </div>
@@ -292,7 +296,7 @@ export default function BuscadorProducto({ permitirCrear = true, onGoVentas, mod
                         className="group rounded-2xl border border-teal-100 bg-teal-50/30 p-3 text-slate-900 hover:border-brand-primary hover:bg-white transition text-left shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-primary min-h-[72px]"
                       >
                         <p className="font-bold text-sm leading-tight break-words">{p.nombre_producto}</p>
-                        <p className="text-teal-600 font-black text-[10px] mt-0.5">{p.modo_venta === "monto" ? "MONTO" : `$${p.precio}`}</p>
+                        <p className="text-teal-600 font-black text-[10px] mt-0.5">{p.modo_venta === "monto" ? `MONTO - $${p.precio}` : `$${p.precio}`}</p>
                       </button>
                     ))}
                   </div>

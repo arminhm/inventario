@@ -134,6 +134,14 @@ export default function HistorialVentas() {
               <span className="text-base">📊</span>
             </button>
 
+            {/* 📊 Botón BI Reporte */}
+            <button 
+              onClick={() => navigate("/reporte-bi")}
+              className="bg-brand-blue-pastel hover:opacity-90 text-white font-bold px-5 py-2 rounded-xl transition-all active:scale-95 shadow-sm flex items-center gap-2 text-sm"
+            >
+              <span>BI Reporte</span>
+              <span className="text-base">📈</span>
+            </button>
             {/* ⚙️ Botón Tuerca (Gestión de Carpetas) */}
             <button
               onClick={() => setMostrarPanelCategorias(true)}

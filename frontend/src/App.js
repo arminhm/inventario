@@ -5,6 +5,7 @@ import Inventario from "./pages/Inventario";
 import Ventas from "./pages/Ventas";
 import Buscar from "./pages/Buscar";
 import HistorialVentas from "./pages/HistorialVentas";
+import ReporteBI from "./pages/ReporteBI"; 
 import Dashboard from "./pages/Dashboard";
 import { useCarrito } from "./context/CarritoContext";
 
@@ -34,6 +35,7 @@ function AppContent() {
     "/": "Buscar",
     "/inventario": "Inventario",
     "/ventas": "",
+    "/reporte-bi": "Reporte BI", 
     "/historial": "Historial de Ventas",
   }[location.pathname] || "App";
 
@@ -127,6 +129,7 @@ function AppContent() {
                 />
                 <Route path="/ventas" element={<Ventas userRol={userRol} />} />
                 <Route path="/historial" element={<HistorialVentas />} />
+                <Route path="/reporte-bi" element={<ReporteBI />} /> {/* Nueva ruta para el Reporte BI */}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
 
