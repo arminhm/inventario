@@ -98,7 +98,7 @@ function AppContent() {
                       Buscar
                     </button>
                     <button onClick={() => navigate("/ventas")} className={`font-bold px-5 py-2 rounded-xl transition-all active:scale-95 text-sm ${location.pathname === '/ventas' ? 'bg-teal-600 text-white shadow-md' : 'text-teal-700 hover:bg-teal-100'}`}>
-                      Carro ({totalCantidad})
+                      Carro (<span className="text-red-500 text-xl font-black drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]">{totalCantidad}</span>)
                     </button>
                     {Number(userRol) === 2 && (
                       <button onClick={() => navigate("/inventario")} className={`font-bold px-5 py-2 rounded-xl transition-all active:scale-95 text-sm ${location.pathname === '/inventario' ? 'bg-teal-600 text-white shadow-md' : 'text-teal-700 hover:bg-teal-100'}`}>
@@ -122,7 +122,7 @@ function AppContent() {
 
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/" element={<Buscar onGoVentas={() => navigate("/ventas")} userRol={userRol} />} />
+                <Route path="/" element={<Buscar userRol={userRol} />} />
                 <Route 
                   path="/inventario" 
                   element={Number(userRol) === 2 ? <Inventario /> : <Navigate to="/" replace />} 

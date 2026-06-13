@@ -4,9 +4,13 @@ import { api } from "../services/api";
 import { useCarrito } from "../context/CarritoContext";
 import { useInventario } from "../context/InventarioContext";
 
-export default function BuscadorProducto({ permitirCrear = true, onGoVentas, modalAbierto = false, onProductAdded, userRol }) {
+export default function BuscadorProducto({ modo: externalModo, setModo: setExternalModo, permitirCrear = true, onGoVentas, modalAbierto = false, onProductAdded, userRol }) {
   const navigate = useNavigate();
-  const [modo, setModo] = useState("codigo"); // codigo | nombre
+  
+  // 🔄 Sincronización con el padre (Ventas) o estado interno (Página Buscar)
+  const [internalModo, setInternalModo] = useState("codigo");
+  const modo = externalModo !== undefined ? externalModo : internalModo;
+  const setModo = setExternalModo !== undefined ? setExternalModo : setInternalModo;
 
   const [codigo, setCodigo] = useState("");
   const [nombre, setNombre] = useState("");
@@ -47,6 +51,15 @@ export default function BuscadorProducto({ permitirCrear = true, onGoVentas, mod
       inputRef.current?.focus();
     }
   }, [modo, mostrarModalAgregar, modalAbierto]);
+
+  // 🔄 Limpiar búsquedas al cambiar de modo (Sincronizado)
+  useEffect(() => {
+    setCodigo("");
+    setNombre("");
+    setProducto(null);
+    setResultados([]);
+    setNoEncontrado(false);
+  }, [modo]);
 
   // 🧹 Limpiar todo el estado de búsqueda y resetear foco
   const limpiarBusqueda = () => {

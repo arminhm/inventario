@@ -29,6 +29,7 @@ export default function Ventas({ userRol }) {
   const { refrescarInventario } = useInventario();
   const [procesando, setProcesando] = useState(false);
   const [animacionEstado, setAnimacionEstado] = useState(null); // null | 'cargando' | 'listo'
+  const [modoBusqueda, setModoBusqueda] = useState("codigo");
   const [modalEditarLinea, setModalEditarLinea] = useState(null);
   const [modalEditarValor, setModalEditarValor] = useState("");
   const [modalEditarError, setModalEditarError] = useState("");
@@ -169,143 +170,121 @@ export default function Ventas({ userRol }) {
       )}
 
       {/* 🧾 IZQUIERDA - CARRITO */}
-      <div className="w-[70%] p-6 overflow-y-auto border-r border-slate-200 dark:border-slate-800">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-8">
-          <div className="flex items-center gap-3">
-            <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-              <span className="bg-brand-primary/10 p-2 rounded-xl text-brand-primary">🛒</span>
-              Detalles
-            </h2>
-            <span className="text-brand-secondary font-bold bg-white dark:bg-slate-900 px-4 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 text-xs uppercase tracking-widest shadow-sm">
-              {totalCantidad} Items
-            </span>
+      <div className="w-[60%] p-4 overflow-y-auto border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <div className="flex flex-col gap-3 mb-6">
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-4 w-full">
+              <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Detalles</h2>
+              <span className="text-[10px] font-black bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-slate-500">{totalCantidad} Items</span>
+              
+              {/* 🚀 Espaciador para centrar el botón */}
+              <div className="flex-1" />
+
+              {/* 🔄 Botón Duplicado 1: Estilo unificado con el buscador */}
+              <button
+                onClick={() => setModoBusqueda(modoBusqueda === "codigo" ? "nombre" : "codigo")}
+                className="bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all shadow-sm active:scale-95"
+              >
+                🔄 {modoBusqueda === "codigo" ? "Usar Nombre" : "Usar Código"}
+              </button>
+
+              {/* 🚀 Segundo espaciador para equilibrar la posición */}
+              <div className="flex-1" />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
             {totalCantidad > 0 && (
+              <>
               <button
                 onClick={vaciarCarrito}
-                className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-100 font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 shadow-sm flex items-center gap-1"
-                title="Vaciar todo el carrito"
+                  className="px-3 py-1.5 bg-red-50 text-red-600 border border-red-100 text-[10px] font-black uppercase rounded-xl hover:bg-red-600 hover:text-white transition-all active:scale-95"
               >
-                🗑️ Vaciar
+                  🗑️ Vaciar Carro
               </button>
+              </>
             )}
           </div>
         </div>
 
-        {carrito.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-64 text-brand-secondary border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2rem]">
-            <p className="text-xl font-bold">⚙️Carro vacio.</p>
-          
-          </div>
-        )}
+        <div className="flex flex-col border border-slate-100 dark:border-slate-800 rounded-lg overflow-hidden shadow-sm">
+          {carrito.length > 0 && (
+            <div className="flex items-center px-2 py-1.5 bg-slate-50 dark:bg-slate-900 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100 dark:border-slate-800">
+              <div className="w-6"></div>
+              <div className="flex-1">Producto</div>
+              <div className="w-16 text-right">Unit.</div>
+              <div className="w-20 text-center">Cant.</div>
+              <div className="w-16 text-right">Sub.</div>
+            </div>
+          )}
 
-        <div className="flex flex-col gap-2 relative">
-          {carrito.map((p, index) => (
-            <div key={p.lineId}>
-              <div
-                className={`bg-white dark:bg-slate-900 hover:bg-teal-50/30 p-4 rounded-2xl border border-teal-100/50 transition-all shadow-sm ${p.id === lastAddedProductId ? 'animate-subtle-glow' : ''}`}
+          {carrito.map((p) => (
+            <div
+              key={p.lineId}
+              className={`flex items-center px-2 py-1 border-b border-slate-200 dark:border-slate-700 last:border-0 hover:bg-teal-50/30 transition-all ${p.id === lastAddedProductId ? 'animate-subtle-glow bg-teal-50' : ''}`}
+            >
+              <button
+                onClick={() => eliminarDelCarrito(p.lineId)}
+                className="w-8 text-red-400 hover:text-red-600 active:text-red-700 font-black text-2xl transition-colors"
               >
-              <div className="flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-black text-lg text-slate-900 dark:text-white mb-1 uppercase tracking-tight break-words leading-snug">{p.nombre_producto}</p>
-                    <div className="flex flex-wrap gap-3 items-center text-brand-secondary text-xs uppercase tracking-wider font-bold">
-                      <span>{p.modo_venta === "monto" ? "Por monto" : "Por unidad"}</span>
-                      <span>{p.codigo ? `Código ${p.codigo}` : "Sin código"}</span>
-                    </div>
-                  </div>
+                ×
+              </button>
+
+              <div className="flex-1 min-w-0 pr-4">
+                <p className="font-bold text-slate-700 dark:text-slate-200 text-[13px] truncate uppercase leading-none">
+                  {p.nombre_producto}
+                </p>
+              </div>
+
+              <div className="w-16 text-right">
+                <p className="text-[10px] font-medium text-slate-400">{Number(p.precio).toLocaleString("es-CL")}</p>
+              </div>
+
+              <div className="w-20 flex justify-center">
+                {p.modo_venta === "monto" ? (
                   <button
-                    onClick={() => eliminarDelCarrito(p.lineId)}
-                    className="text-slate-300 hover:text-red-500 text-xl font-bold transition p-1"
-                    type="button"
+                    onClick={() => { setModalEditarLinea(p); setModalEditarValor(String(p.precio)); }}
+                    className="px-1.5 py-0.5 bg-brand-primary/10 text-brand-primary rounded text-[8px] font-black uppercase"
                   >
-                    ×
+                    Monto
                   </button>
-                </div>
-                <div className="grid lg:grid-cols-[1.2fr_1.2fr_1fr] gap-4 items-end">
-                  <div className="block">
-                    <span className="text-teal-700 text-[9px] uppercase tracking-[0.2em] font-black">Cantidad</span>
-                    {p.modo_venta === "monto" ? (
-                      <div className="mt-1 rounded-xl bg-teal-50/50 border border-teal-100 p-2.5 text-teal-900 w-full text-center font-black">
-                        1
-                      </div>
-                    ) : (
-                      <div className="mt-1 flex items-center rounded-xl bg-teal-50/50 border border-teal-100 overflow-hidden shadow-sm">
-                        <button
-                          onClick={() => decrementarCantidad(p.lineId)}
-                          className="w-10 h-10 bg-white/50 hover:bg-white text-teal-700 font-bold transition border-r border-teal-100"
-                          type="button"
-                        >
-                          -
-                        </button>
-                        <input
-                          type="number"
-                          min="1"
-                          value={p.cantidad}
-                          onChange={(e) => {
-                            const valor = parseInt(e.target.value, 10);
-                            if (valor >= 1) {
-                              actualizarLineaCarrito(p.lineId, { cantidad: valor });
-                              setLastAddedProductId(p.id); // Brillar al cambiar cantidad
-                            }
-                          }}
-                          className="flex-1 bg-transparent border-none text-center text-teal-900 font-black outline-none w-10"
-                        />
-                        <button
-                          onClick={() => agregarAlCarrito(p, 1)}
-                          className="w-10 h-10 bg-white/50 hover:bg-white text-teal-700 font-bold transition border-l border-teal-100"
-                          type="button"
-                        >
-                          +
-                        </button>
-                      </div>
-                    )}
+                ) : (
+                  <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 h-5 overflow-hidden">
+                    <button
+                      onClick={() => decrementarCantidad(p.lineId)}
+                      className="w-5 h-full flex items-center justify-center hover:bg-white text-slate-500 text-[10px]"
+                    >
+                      -
+                    </button>
+                    <span className="w-6 text-center text-[12px] font-black text-slate-700 dark:text-slate-300">
+                      {p.cantidad}
+                    </span>
+                    <button
+                      onClick={() => agregarAlCarrito(p, 1)}
+                      className="w-5 h-full flex items-center justify-center hover:bg-white text-slate-500 text-[10px]"
+                    >
+                      +
+                    </button>
                   </div>
-                  <div className="block">
-                    <span className="text-teal-700 text-[9px] uppercase tracking-[0.2em] font-black">{p.modo_venta === "monto" ? "Monto" : "Unitario"}</span>
-                    <div className="mt-1 flex items-center gap-2">
-                      <div className="flex-1 rounded-xl bg-teal-50/30 border border-teal-100 p-2.5 text-teal-900 font-bold text-sm shadow-sm">
-                        {formateoPesos(p.precio)}
-                      </div>
-                      {p.modo_venta === "monto" && (
-                        <button
-                          onClick={() => {
-                            setModalEditarLinea(p);
-                            setModalEditarValor(String(p.precio));
-                            setModalEditarError("");
-                          }}
-                          type="button"
-                          className="rounded-xl bg-brand-primary hover:bg-blue-600 px-3 py-2.5 text-xs font-bold text-white transition shadow-sm"
-                        >
-                          ✏️
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end">
-                    <span className="text-teal-700 text-[9px] uppercase tracking-[0.2em] font-black">Subtotal</span>
-                    <span className="text-2xl font-black text-emerald-400">{formateoPesos(p.precio * p.cantidad)}</span>
-                  </div>
-                </div>
+                )}
               </div>
+
+              <div className="w-16 text-right">
+                <span className="text-[14px] font-black text-slate-900 dark:text-white">
+                  {(p.precio * p.cantidad).toLocaleString("es-CL")}
+                </span>
               </div>
-              {/* 📏 SEPARADOR VISUAL ENTRE PRODUCTOS */}
-              {index < carrito.length - 1 && (
-                <div className="flex justify-center my-1">
-                  <div className="w-[95%] h-px bg-gradient-to-r from-transparent via-teal-200/40 to-transparent" />
-                </div>
-              )}
             </div>
           ))}
         </div>
 
         {/* 🏁 ACCIÓN FINAL */}
         {carrito.length > 0 && (
-          <div className="mt-6 p-5 bg-white border border-teal-200 rounded-[2rem] flex justify-between items-center shadow-lg">
-            <p className="text-brand-secondary text-xs font-bold uppercase tracking-tight">Listo para cobrar e ingresar al historial</p>
+          <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col gap-3 shadow-inner">
             <button
               onClick={terminarVenta}
               disabled={procesando}
-              className="bg-brand-navbar hover:bg-teal-100 disabled:opacity-50 text-teal-900 border border-teal-200 font-black px-10 py-4 rounded-2xl shadow-lg transition-all active:scale-95 text-base"
+              className="w-full bg-brand-primary hover:bg-blue-600 disabled:opacity-50 text-white font-black py-3 rounded-xl shadow-lg transition-all active:scale-95 text-sm uppercase tracking-widest"
             >
               {procesando ? "Registrando..." : "✨ Terminar y Cobrar"}
             </button>
@@ -314,12 +293,12 @@ export default function Ventas({ userRol }) {
       </div>
 
       {/* 🔎 DERECHA - BUSCADOR */}
-      <div className="w-[30%] bg-teal-100/30 p-6 flex flex-col border-l border-teal-200 backdrop-blur-sm">
+      <div className="w-[40%] bg-teal-50/30 p-4 flex flex-col border-l border-teal-200 backdrop-blur-sm">
         <h2 className="mb-6 text-[10px] font-black uppercase tracking-[0.2em] text-teal-800">
           Explorador de Inventario
         </h2>
         <div className="flex-1 overflow-y-auto custom-scrollbar">
-          <BuscadorProducto permitirCrear={true} modalAbierto={Boolean(modalEditarLinea)} onProductAdded={setLastAddedProductId} userRol={userRol} />
+          <BuscadorProducto modo={modoBusqueda} setModo={setModoBusqueda} permitirCrear={true} modalAbierto={Boolean(modalEditarLinea)} onProductAdded={setLastAddedProductId} userRol={userRol} />
         </div>
       </div>
 
