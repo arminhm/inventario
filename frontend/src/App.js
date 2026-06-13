@@ -122,7 +122,7 @@ function AppContent() {
 
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/" element={<Buscar userRol={userRol} />} />
+                <Route path="/" element={<Buscar onGoVentas={() => navigate("/ventas")} userRol={userRol} />} />
                 <Route 
                   path="/inventario" 
                   element={Number(userRol) === 2 ? <Inventario /> : <Navigate to="/" replace />} 

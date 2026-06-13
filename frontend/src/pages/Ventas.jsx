@@ -171,40 +171,32 @@ export default function Ventas({ userRol }) {
 
       {/* 🧾 IZQUIERDA - CARRITO */}
       <div className="w-[60%] p-4 overflow-y-auto border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <div className="flex flex-col gap-3 mb-6">
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-4 w-full">
-              <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Detalles</h2>
-              <span className="text-[10px] font-black bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-slate-500">{totalCantidad} Items</span>
-              
-              {/* 🚀 Espaciador para centrar el botón */}
-              <div className="flex-1" />
+        <div className="flex items-center gap-3 w-full mb-3">
+          <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter shrink-0">Detalles</h2>
+          <span className="text-[10px] font-black bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-slate-500 shrink-0">{totalCantidad} Items</span>
 
-              {/* 🔄 Botón Duplicado 1: Estilo unificado con el buscador */}
-              <button
-                onClick={() => setModoBusqueda(modoBusqueda === "codigo" ? "nombre" : "codigo")}
-                className="bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all shadow-sm active:scale-95"
-              >
-                🔄 {modoBusqueda === "codigo" ? "Usar Nombre" : "Usar Código"}
-              </button>
+          {totalCantidad > 0 && (
+            <button
+              onClick={vaciarCarrito}
+              className="px-2.5 py-1 bg-red-50 text-red-600 border border-red-100 text-[9px] font-black uppercase rounded-xl hover:bg-red-600 hover:text-white transition-all active:scale-95 shrink-0"
+            >
+              🗑️ Vaciar
+            </button>
+          )}
+          
+          {/* 🚀 Espaciador para centrar el botón */}
+          <div className="flex-1" />
 
-              {/* 🚀 Segundo espaciador para equilibrar la posición */}
-              <div className="flex-1" />
-            </div>
-          </div>
+          {/*  Botón Modo */}
+          <button
+            onClick={() => setModoBusqueda(modoBusqueda === "codigo" ? "nombre" : "codigo")}
+            className="bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-6 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all shadow-sm active:scale-95 shrink-0"
+          >
+            🔄 {modoBusqueda === "codigo" ? "Código" : "Nombre"}
+          </button>
 
-          <div className="flex items-center gap-4">
-            {totalCantidad > 0 && (
-              <>
-              <button
-                onClick={vaciarCarrito}
-                  className="px-3 py-1.5 bg-red-50 text-red-600 border border-red-100 text-[10px] font-black uppercase rounded-xl hover:bg-red-600 hover:text-white transition-all active:scale-95"
-              >
-                  🗑️ Vaciar Carro
-              </button>
-              </>
-            )}
-          </div>
+          {/* 🚀 Segundo espaciador para equilibrar la posición */}
+          <div className="flex-1" />
         </div>
 
         <div className="flex flex-col border border-slate-100 dark:border-slate-800 rounded-lg overflow-hidden shadow-sm">
