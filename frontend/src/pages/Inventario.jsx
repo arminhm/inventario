@@ -225,33 +225,16 @@ export default function Inventario() {
   return (
     <div className="min-h-screen bg-brand-light dark:bg-slate-950 text-slate-900 dark:text-white p-6 transition-colors duration-300">
       <div className="flex flex-col gap-6 max-w-7xl mx-auto">
-        <div className="flex flex-col lg:flex-row justify-between gap-4 items-start lg:items-center">
-          <div>
-            
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3">
-            
-            <button
-              onClick={() => setShowCrearNuevo(true)}
-              className="bg-brand-accent hover:opacity-90 text-white px-5 py-3 rounded-2xl font-semibold transition shadow-lg"
-            >
-              ➕ Agregar nuevo producto
-            </button>
-            
-          </div>
-        </div>
-
-        <div className="bg-brand-light dark:bg-slate-900 border border-teal-300/50 rounded-3xl p-6 shadow-soft">
-          <div className="flex flex-col lg:flex-row gap-4 items-center">
-            <div className="flex items-center gap-3 bg-white/40 p-3 rounded-3xl border border-teal-200">
+        <div className="bg-brand-light dark:bg-slate-900 border border-teal-300/50 rounded-3xl p-3 shadow-soft">
+          <div className="flex flex-col lg:flex-row gap-3 items-center">
+            <div className="flex items-center gap-2.5 bg-white/40 p-1.5 rounded-3xl border border-teal-200">
               <button
                 onClick={() => setModo(modo === "codigo" ? "nombre" : "codigo")}
-                className="px-4 py-2 rounded-full bg-white hover:bg-teal-50 transition shadow-sm text-teal-700 text-sm font-bold"
+                className="px-2.5 py-1 rounded-full bg-white hover:bg-teal-50 transition shadow-sm text-teal-700 text-sm font-bold"
               >
                 {modo === "codigo" ? "Buscar por nombre" : "Buscar por código"}
               </button>
-              <span className="text-brand-secondary dark:text-slate-400 text-xs uppercase tracking-[0.25em] font-bold">
+              <span className="text-brand-secondary dark:text-slate-400 text-[10px] uppercase tracking-[0.25em] font-bold">
                 Modo: {modo}
               </span>
             </div>
@@ -261,11 +244,11 @@ export default function Inventario() {
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
                 placeholder={modo === "codigo" ? "Buscar por código..." : "Buscar por nombre..."}
-                className="w-full p-4 rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-primary outline-none text-slate-900 dark:text-white"
+                className="w-full p-2.5 rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-primary outline-none text-slate-900 dark:text-white"
               />
               <button
                 onClick={() => setTerm("")}
-                className="px-5 py-3 rounded-3xl bg-slate-100 dark:bg-slate-700 hover:bg-red-500 hover:text-white dark:hover:bg-red-600 transition text-slate-600 dark:text-slate-200"
+                className="px-3 py-1.5 rounded-3xl bg-slate-100 dark:bg-slate-700 hover:bg-red-500 hover:text-white dark:hover:bg-red-600 transition text-slate-600 dark:text-slate-200 text-sm"
               >
                 🗑️ Limpiar
               </button>
@@ -275,13 +258,19 @@ export default function Inventario() {
                   else if (ordenStock === "desc") setOrdenStock("asc");
                   else setOrdenStock(null);
                 }}
-                className={`px-5 py-3 rounded-3xl transition-all font-black text-[10px] uppercase tracking-widest flex items-center gap-2 shadow-sm active:scale-95 ${
+                className={`px-3 py-1.5 rounded-3xl transition-all font-black text-[10px] uppercase tracking-widest flex items-center gap-1.5 shadow-sm active:scale-95 ${
                   ordenStock 
                   ? "bg-teal-600 text-white border border-teal-500" 
                   : "bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-teal-100 dark:border-slate-700 hover:bg-teal-50"
                 }`}
               >
                 📦 Stock {ordenStock === "desc" ? "↓" : ordenStock === "asc" ? "↑" : "•"}
+              </button>
+              <button
+                onClick={() => setShowCrearNuevo(true)}
+                className="bg-brand-accent hover:opacity-90 text-white px-3.5 py-1.5 rounded-3xl font-semibold transition shadow-lg text-sm"
+              >
+                ➕ Agregar nuevo producto
               </button>
             </div>
           </div>
