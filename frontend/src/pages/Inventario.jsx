@@ -15,6 +15,7 @@ export default function Inventario() {
   const [mensaje, setMensaje] = useState("");
   const [loading, setLoading] = useState(false);
   const [showCrearNuevo, setShowCrearNuevo] = useState(false);
+  const [codigoExistente, setCodigoExistente] = useState(null);
 
   const [isEditingNombre, setIsEditingNombre] = useState(false);
 
@@ -47,6 +48,16 @@ export default function Inventario() {
   useEffect(() => {
     refrescarInventario();
   }, [refrescarInventario]);
+
+  // Verificar si el código ya existe cuando cambia en el formulario de crear
+  useEffect(() => {
+    if (nuevoProductoForm.codigo.trim() && !nuevoProductoForm.es_sin_codigo) {
+      const existe = productos.find((p) => p.codigo?.toLowerCase() === nuevoProductoForm.codigo.toLowerCase());
+      setCodigoExistente(existe || null);
+    } else {
+      setCodigoExistente(null);
+    }
+  }, [nuevoProductoForm.codigo, nuevoProductoForm.es_sin_codigo, productos]);
 
   const syncEditForm = (campo, valor) => {
     const compra = parseFloat(seleccionado?.precio_compra) || 0;
@@ -96,7 +107,8 @@ export default function Inventario() {
       cantidad: "",
       precio_compra: seleccionado.precio_compra?.toString() || "",
       lugar_compra: seleccionado.lugar_compra || "",
-      fecha_compra: seleccionado.fecha_compra || "",
+      // Inicializar la fecha de compra con la fecha actual para nuevas entradas
+      fecha_compra: new Date().toISOString().split("T")[0],
     });
     cargarHistorial(seleccionado.id);
   }, [seleccionado]);
@@ -120,6 +132,10 @@ export default function Inventario() {
 
     return base;
   }, [productos, term, modo, ordenStock]);
+
+  const proveedores = useMemo(() => {
+    return [...new Set(productos.map((p) => p.lugar_compra).filter(Boolean))];
+  }, [productos]);
 
   const cargarHistorial = async (id) => {
     try {
@@ -281,73 +297,72 @@ export default function Inventario() {
               productosFiltrados.map((producto) => (
                 <div
                   key={producto.id}
-                  className="bg-white dark:bg-slate-900 border border-teal-100 dark:border-slate-800 rounded-3xl p-5 transition hover:border-brand-primary dark:hover:border-indigo-500 cursor-pointer shadow-sm"
+                  className="bg-white dark:bg-slate-900 border border-teal-100 dark:border-slate-800 rounded-3xl p-3 sm:p-4 transition hover:border-brand-primary dark:hover:border-indigo-500 cursor-pointer shadow-sm"
                   onClick={() => handleSeleccionar(producto)}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-brand-secondary dark:text-slate-400 text-xs uppercase tracking-[0.3em] mb-1 font-bold">
-                        <span>{producto.codigo ? `Código ${producto.codigo}` : "Sin código"}</span>
-                        <span>{producto.modo_venta === "monto" ? "Por monto" : "Por unidad"}</span>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-brand-secondary dark:text-slate-400 text-[10px] uppercase tracking-[0.25em] font-bold">
+                          <span>{producto.codigo ? `Código ${producto.codigo}` : "Sin código"}</span>
+                          <span>{producto.modo_venta === "monto" ? "Por monto" : "Por unidad"}</span>
+                        </div>
+                        <h2 className="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight">{producto.nombre_producto}</h2>
                       </div>
-                      <h2 className="text-xl font-black text-slate-900 dark:text-white">{producto.nombre_producto}</h2>
+                      <div className="text-right">
+                        <p className="text-brand-secondary dark:text-slate-500 text-[10px] uppercase tracking-[0.25em] font-bold">Stock</p>
+                        <p className="text-lg font-black text-brand-accent">{producto.cantidad}</p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-brand-secondary dark:text-slate-500 text-xs uppercase tracking-[0.3em] font-bold">Stock</p>
-                      <p className="text-2xl font-black text-brand-accent">{producto.cantidad}</p>
-                    </div>
-                  </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                    <div className="p-3 rounded-3xl bg-teal-50 dark:bg-slate-800 border border-teal-100 dark:border-slate-700">
-                      <p className="text-brand-secondary dark:text-slate-500 uppercase text-[10px] tracking-[0.2em] font-bold">Precio venta</p>
-                      <p className="font-black text-brand-primary dark:text-white">${producto.precio}</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                      <div className="rounded-2xl bg-teal-50/80 dark:bg-slate-800 border border-teal-100 dark:border-slate-700 p-3">
+                        <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] font-bold text-brand-secondary dark:text-slate-400">PRECIO VENTA</p>
+                        <p className="mt-1 text-sm sm:text-base font-black text-brand-primary dark:text-white">${producto.precio}</p>
+                      </div>
+                      <div className="rounded-2xl bg-teal-50/80 dark:bg-slate-800 border border-teal-100 dark:border-slate-700 p-3">
+                        <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] font-bold text-brand-secondary dark:text-slate-400">PRECIO COMPRA</p>
+                        <p className="mt-1 text-sm sm:text-base font-black text-slate-700 dark:text-white">${producto.precio_compra ?? "-"}</p>
+                      </div>
+                      <div className="rounded-2xl bg-teal-50/80 dark:bg-slate-800 border border-teal-100 dark:border-slate-700 p-3">
+                        <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] font-bold text-brand-secondary dark:text-slate-400">LUGAR</p>
+                        <p className="mt-1 text-sm sm:text-base font-black text-slate-700 dark:text-white">{producto.lugar_compra || "-"}</p>
+                      </div>
+                      <div className="rounded-2xl bg-teal-50/80 dark:bg-slate-800 border border-teal-100 dark:border-slate-700 p-3">
+                        <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] font-bold text-brand-secondary dark:text-slate-400">FECHA</p>
+                        <p className="mt-1 text-sm sm:text-base font-black text-slate-700 dark:text-white">{producto.fecha_compra || "-"}</p>
+                      </div>
                     </div>
-                    <div className="p-3 rounded-3xl bg-teal-50 dark:bg-slate-800 border border-teal-100 dark:border-slate-700">
-                      <p className="text-brand-secondary dark:text-slate-500 uppercase text-[10px] tracking-[0.2em] font-bold">Última compra</p>
-                      <p className="font-black text-slate-700 dark:text-white">${producto.precio_compra ?? "-"}</p>
-                    </div>
-                  </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-slate-300">
-                    <div className="p-3 rounded-3xl bg-teal-50/50 dark:bg-slate-800 border border-teal-100 dark:border-slate-700">
-                      <p className="text-brand-secondary dark:text-slate-500 uppercase text-[10px] tracking-[0.2em] font-bold">Lugar compra</p>
-                      <p className="font-black text-slate-700 dark:text-white">{producto.lugar_compra || "-"}</p>
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAjustarStock(producto, 1);
+                        }}
+                        className="px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-100 font-semibold text-[11px] uppercase tracking-[0.12em] transition-all active:scale-95"
+                      >
+                        STOCK +1
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAjustarStock(producto, -1);
+                        }}
+                        className="px-3 py-1 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-100 font-semibold text-[11px] uppercase tracking-[0.12em] transition-all active:scale-95"
+                      >
+                        STOCK -1
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          agregarAlCarrito(producto, 1);
+                        }}
+                        className="px-3 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-[11px] uppercase tracking-[0.12em] transition-all active:scale-95"
+                      >
+                        AÑADIR AL CARRO
+                      </button>
                     </div>
-                    <div className="p-3 rounded-3xl bg-teal-50/50 dark:bg-slate-800 border border-teal-100 dark:border-slate-700">
-                      <p className="text-brand-secondary dark:text-slate-500 uppercase text-[10px] tracking-[0.2em] font-bold">Fecha compra</p>
-                      <p className="font-black text-slate-700 dark:text-white">{producto.fecha_compra || "-"}</p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAjustarStock(producto, 1);
-                      }}
-                      className="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-100 font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 shadow-sm"
-                    >
-                      +1 stock
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAjustarStock(producto, -1);
-                      }}
-                      className="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-100 font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 shadow-sm"
-                    >
-                      -1 stock
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        agregarAlCarrito(producto, 1);
-                      }}
-                      className="px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 shadow-sm"
-                    >
-                      🛒 Añadir al carrito
-                    </button>
                   </div>
                 </div>
               ))
@@ -359,23 +374,54 @@ export default function Inventario() {
               <div className="rounded-[2.5rem] border-2 border-teal-200 bg-white p-8 shadow-2xl animate-in zoom-in-95 fade-in duration-300">
                 <div className="flex items-center justify-between mb-6 border-b border-teal-50 pb-4">
                   <h3 className="text-xl font-black text-teal-900 uppercase tracking-tight">Registrar nuevo producto</h3>
-                  <button 
-                    onClick={() => setShowCrearNuevo(false)} 
-                    className="bg-red-50 text-red-500 hover:bg-red-500 hover:text-white p-2 rounded-full transition-all"
-                    title="Cancelar y volver"
-                  >
-                    <span className="text-2xl leading-none">×</span>
-                  </button>
+                  <div className="flex gap-2">
+                    <button 
+                      onClick={() => {
+                        setNuevoProductoForm({
+                          codigo: "",
+                          nombre_producto: "",
+                          precio: "",
+                          porcentaje: "",
+                          modo_venta: "unidad",
+                          es_sin_codigo: false,
+                          cantidad: "",
+                          precio_compra: "",
+                          lugar_compra: "",
+                          fecha_compra: new Date().toISOString().split("T")[0],
+                        });
+                        setCodigoExistente(null);
+                        setMensaje("");
+                      }}
+                      className="bg-yellow-50 text-yellow-600 hover:bg-yellow-500 hover:text-white p-2 rounded-full transition-all"
+                      title="Limpiar formulario"
+                    >
+                      <span className="text-2xl leading-none">🗑️</span>
+                    </button>
+                    <button 
+                      onClick={() => setShowCrearNuevo(false)} 
+                      className="bg-red-50 text-red-500 hover:bg-red-500 hover:text-white p-2 rounded-full transition-all"
+                      title="Cerrar"
+                    >
+                      <span className="text-2xl leading-none">×</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-3">
                   <div className="grid gap-2">
                     <label className="text-sm text-brand-secondary font-bold">Nombre</label>
                     <input
-                      value={nuevoProductoForm.nombre_producto}
-                      onChange={(e) => setNuevoProductoForm((p) => ({ ...p, nombre_producto: e.target.value }))}
-                      className="w-full rounded-3xl bg-slate-50 border border-slate-200 p-3 outline-none text-slate-900 focus:border-brand-primary transition-all"
+                      value={codigoExistente ? codigoExistente.nombre_producto : nuevoProductoForm.nombre_producto}
+                      onChange={(e) => !codigoExistente && setNuevoProductoForm((p) => ({ ...p, nombre_producto: e.target.value }))}
+                      disabled={!!codigoExistente}
+                      className={`w-full rounded-3xl bg-slate-50 border border-slate-200 p-3 outline-none text-slate-900 focus:border-brand-primary transition-all ${
+                        codigoExistente ? 'opacity-50 cursor-not-allowed bg-yellow-50 border-yellow-200' : ''
+                      }`}
+                      placeholder="Ingresa el nombre..."
                     />
+                    {codigoExistente && (
+                      <p className="text-xs text-yellow-700 font-bold">⚠️ Código ya existe. Nombre del producto actual: <strong>{codigoExistente.nombre_producto}</strong></p>
+                    )}
                   </div>
 
                   <div className="grid gap-2">
@@ -471,12 +517,18 @@ export default function Inventario() {
                   <div className="grid gap-2">
                     <label className="text-sm text-brand-secondary font-bold">Lugar de compra</label>
                     <input
+                      list="proveedores-list"
                       value={nuevoProductoForm.lugar_compra}
                       onChange={(e) => setNuevoProductoForm((p) => ({ ...p, lugar_compra: e.target.value }))}
                       type="text"
                       placeholder="Proveedor o local de compra..."
                       className="rounded-3xl bg-slate-50 border border-slate-200 p-3 outline-none text-slate-900 focus:border-brand-primary transition-all"
                     />
+                    <datalist id="proveedores-list">
+                      {proveedores.map((prov) => (
+                        <option key={prov} value={prov} />
+                      ))}
+                    </datalist>
                   </div>
 
                   <div className="grid gap-2">
@@ -491,7 +543,13 @@ export default function Inventario() {
 
                   <div className="flex items-end justify-end">
                     <button
+                      disabled={!!codigoExistente}
                       onClick={async () => {
+                        // Validación de código duplicado
+                        if (codigoExistente) {
+                          setMensaje("❌ Este código ya existe. No se puede crear el producto.");
+                          return;
+                        }
                         // Validaciones mínimas
                         if (!nuevoProductoForm.nombre_producto) {
                           setMensaje("Ingresa un nombre para el producto");
@@ -543,6 +601,7 @@ export default function Inventario() {
                             lugar_compra: "",
                             fecha_compra: new Date().toISOString().split("T")[0],
                           });
+                          setCodigoExistente(null);
                           setMensaje("Producto creado correctamente");
                         } catch (err) {
                           setMensaje("Error al crear producto");
@@ -550,9 +609,9 @@ export default function Inventario() {
                           setLoading(false);
                         }
                       }}
-                      className="w-full bg-brand-blue-pastel hover:opacity-90 text-white font-black py-3 px-6 rounded-3xl transition disabled:opacity-50 shadow-md"
+                      className="w-full bg-brand-blue-pastel hover:opacity-90 text-white font-black py-3 px-6 rounded-3xl transition disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
                     >
-                      ➕ Crear producto
+                      {codigoExistente ? "❌ Código Duplicado" : "➕ Crear producto"}
                     </button>
                   </div>
                 </div>
@@ -673,18 +732,34 @@ export default function Inventario() {
                       <div>
                         <label className="text-[10px] uppercase font-bold text-teal-700 ml-2">Proveedor / Lugar</label>
                         <input
+                          list="proveedores-list"
                           value={compraForm.lugar_compra}
                           onChange={(e) => setCompraForm((prev) => ({ ...prev, lugar_compra: e.target.value }))}
                           placeholder="Ej: Mayorista Central"
                           className="w-full rounded-2xl bg-white border border-teal-100 p-4 outline-none text-slate-900 focus:border-brand-primary shadow-sm"
                         />
+                        <datalist id="proveedores-list">
+                          {proveedores.map((prov) => (
+                            <option key={prov} value={prov} />
+                          ))}
+                        </datalist>
                       </div>
                       <button
                         onClick={handleRegistrarCompra}
                         disabled={loading}
-                        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-4 rounded-2xl transition disabled:opacity-50 shadow-lg active:scale-95"
+                        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-4 rounded-2xl transition disabled:opacity-50 shadow-lg active:scale-95 flex items-center justify-center gap-2"
                       >
-                        ✅ Registrar Compra y Sumar Stock
+                        {loading ? (
+                          <>
+                            <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                            </svg>
+                            Procesando...
+                          </>
+                        ) : (
+                          '✅ Registrar Compra y Sumar Stock'
+                        )}
                       </button>
                     </div>
                   </div>
