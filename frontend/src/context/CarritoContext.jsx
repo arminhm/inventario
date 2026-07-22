@@ -38,6 +38,17 @@ export const CarritoProvider = ({ children }) => {
     }
   };
 
+  const ajustarCantidad = (lineId, delta) => {
+    const item = carrito.find((p) => p.lineId === lineId);
+    if (!item) return;
+    const nuevo = item.cantidad + delta;
+    if (nuevo > 0) {
+      setCarrito(carrito.map((p) => p.lineId === lineId ? { ...p, cantidad: nuevo } : p));
+    } else {
+      eliminarDelCarrito(lineId);
+    }
+  };
+
   const actualizarLineaCarrito = (lineId, cambios) => {
     setCarrito(
       carrito.map((p) =>
@@ -52,7 +63,7 @@ export const CarritoProvider = ({ children }) => {
 
   return (
     <CarritoContext.Provider
-      value={{ carrito, setCarrito, agregarAlCarrito, eliminarDelCarrito, vaciarCarrito, decrementarCantidad, actualizarLineaCarrito }}
+      value={{ carrito, setCarrito, agregarAlCarrito, eliminarDelCarrito, vaciarCarrito, decrementarCantidad, ajustarCantidad, actualizarLineaCarrito }}
     >
       {children}
     </CarritoContext.Provider>

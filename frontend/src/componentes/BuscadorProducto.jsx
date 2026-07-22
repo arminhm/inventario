@@ -40,6 +40,9 @@ export default function BuscadorProducto({ modo: externalModo, setModo: setExter
     ? productosSinCodigo.filter(p => p.categoria === categoriaActual)
     : productosSueltos;
 
+  // Producto destacado rápido (ej. Pan Amasado) para añadir desde la vista de categorías
+  const featuredProduct = productos.find(p => /pan\s*amasad/i.test(p.nombre_producto));
+
   // 🎯 Ref para mantener el foco del scanner
   const inputRef = useRef(null);
 
@@ -113,20 +116,22 @@ export default function BuscadorProducto({ modo: externalModo, setModo: setExter
     }
   };
 
-  // 🔎 buscar por nombre (auto)
+  // 🔎 buscar por nombre (sin delay: más inmediato)
   useEffect(() => {
-    const delay = setTimeout(async () => {
-      if (modo === "nombre" && nombre.length > 1) {
+    const fetchResultados = async () => {
+      if (modo === "nombre" && nombre.length > 0) {
         try {
-          const res = await api.get(`/productos/buscar/${nombre}`);
+          const res = await api.get('/productos/buscar/' + encodeURIComponent(nombre));
           setResultados(res.data);
         } catch {
           setResultados([]);
         }
+      } else {
+        setResultados([]);
       }
-    }, 300); // debounce
+    };
 
-    return () => clearTimeout(delay);
+    fetchResultados();
   }, [nombre, modo]);
 
   // 🔫 ENTER (scanner)
@@ -231,9 +236,25 @@ export default function BuscadorProducto({ modo: externalModo, setModo: setExter
                     <button
                       key={`${p.id}-${p.precio}-${p.modo_venta || ""}`}
                       type="button"
-                      onClick={() => {
-                        setProducto(p);
+                        onClick={() => {
+                        // Si es por monto, abrimos directamente el modal para ingresar valor
+                        if (p.modo_venta === "monto") {
+                          setProducto(p);
+                          setModalValor("");
+                          setModalError("");
+                          setMostrarModalAgregar(true);
+                          setResultados([]);
+                          // enfocamos el input del buscador no es necesario ahora
+                          return;
+                        }
+
+                        // Si es por unidad, agregamos directo al carrito y limpiamos búsqueda
+                        agregarAlCarrito(p, 1);
+                        if (onProductAdded) onProductAdded(p.id);
                         setResultados([]);
+                        setNombre("");
+                        inputRef.current?.focus();
+                        if (onGoVentas) onGoVentas();
                       }}
                       className="w-full text-left px-4 py-4 border-b border-teal-50 last:border-b-0 hover:bg-teal-50 transition focus:outline-none focus:bg-teal-100"
                     >
@@ -241,12 +262,15 @@ export default function BuscadorProducto({ modo: externalModo, setModo: setExter
                         <div>
                           <p className="font-bold text-slate-900 text-base">{p.nombre_producto}</p>
                           <p className="text-slate-500 text-sm mt-1">
-                            {p.modo_venta === "monto" 
-                              ? (p.codigo ? "Por monto" : `Por monto - $${p.precio}`) 
-                              : "Por unidad"}
+                            {p.modo_venta === "monto"
+                              ? (p.codigo ? "Por monto" : `Por monto - $${Number(p.precio).toLocaleString("es-CL")}`)
+                              : `$${Number(p.precio).toLocaleString("es-CL")}`}
                           </p>
                         </div>
-                        <span className="text-slate-200 font-black text-right text-sm">{p.codigo ? `Código ${p.codigo}` : "Sin código"}</span>
+                        <div className="text-right">
+                          <div className="text-slate-400 font-medium text-sm">{p.codigo ? `Código ${p.codigo}` : "Sin código"}</div>
+                          <div className="text-emerald-600 font-black text-sm mt-1">{typeof p.cantidad !== 'undefined' ? `${p.cantidad}` : '-'}</div>
+                        </div>
                       </div>
                     </button>
                   ))}
@@ -276,6 +300,35 @@ export default function BuscadorProducto({ modo: externalModo, setModo: setExter
                   </div>
                   
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {/* Tile destacado (pan) como primera opción */}
+                    {!categoriaActual && featuredProduct && (
+                      <button
+                        key={`featured-${featuredProduct.id}`}
+                        type="button"
+                        onClick={() => {
+                          if (featuredProduct.modo_venta === "monto") {
+                            setProducto(featuredProduct);
+                            setModalValor("");
+                            setModalError("");
+                            setMostrarModalAgregar(true);
+                            return;
+                          }
+                          agregarAlCarrito(featuredProduct, 1);
+                          if (onProductAdded) onProductAdded(featuredProduct.id);
+                          if (onGoVentas) onGoVentas();
+                        }}
+                        className="group rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/50 p-3 text-slate-900 hover:border-brand-primary hover:bg-white transition text-left flex items-center gap-2 min-h-[72px]"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">🥖</span>
+                          <div>
+                            <p className="font-black text-xs uppercase tracking-tight leading-tight">{featuredProduct.nombre_producto}</p>
+                            <p className="text-teal-600 font-black text-[10px] mt-0.5">{featuredProduct.modo_venta === 'monto' ? `MONTO - $${Number(featuredProduct.precio).toLocaleString('es-CL')}` : `$${Number(featuredProduct.precio).toLocaleString('es-CL')}`}</p>
+                          </div>
+                        </div>
+                      </button>
+                    )}
+
                     {/* Render de Carpetas (solo si no estamos dentro de una) */}
                     {!categoriaActual && categoriasUnicas.map((cat) => (
                       <button
@@ -289,6 +342,8 @@ export default function BuscadorProducto({ modo: externalModo, setModo: setExter
                     ))}
 
                     {/* Render de Productos (Sueltos o de la Carpeta) */}
+                    
+
                     {productosFiltradosPorCarpeta.map((p) => (
                       <button
                         key={`${p.id}-${p.precio}-${p.modo_venta || ""}-nocode`}

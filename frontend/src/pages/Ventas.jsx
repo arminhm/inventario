@@ -25,7 +25,7 @@ const formatearEntradaPesos = (valor) => {
 
 export default function Ventas({ userRol }) {
   const navigate = useNavigate();
-  const { carrito, vaciarCarrito, agregarAlCarrito, decrementarCantidad, eliminarDelCarrito, actualizarLineaCarrito } = useCarrito();
+  const { carrito, vaciarCarrito, agregarAlCarrito, decrementarCantidad, eliminarDelCarrito, ajustarCantidad, actualizarLineaCarrito } = useCarrito();
   const { refrescarInventario } = useInventario();
   const [procesando, setProcesando] = useState(false);
   const [animacionEstado, setAnimacionEstado] = useState(null); // null | 'cargando' | 'listo'
@@ -183,11 +183,9 @@ export default function Ventas({ userRol }) {
               🗑️ Vaciar
             </button>
           )}
-          
-          {/* 🚀 Espaciador para centrar el botón */}
+
           <div className="flex-1" />
 
-          {/*  Botón Modo */}
           <button
             onClick={() => setModoBusqueda(modoBusqueda === "codigo" ? "nombre" : "codigo")}
             className="bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-6 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all shadow-sm active:scale-95 shrink-0"
@@ -195,44 +193,41 @@ export default function Ventas({ userRol }) {
             🔄 {modoBusqueda === "codigo" ? "Código" : "Nombre"}
           </button>
 
-          {/* 🚀 Segundo espaciador para equilibrar la posición */}
           <div className="flex-1" />
         </div>
 
         <div className="flex flex-col border border-slate-100 dark:border-slate-800 rounded-lg overflow-hidden shadow-sm">
           {carrito.length > 0 && (
-            <div className="flex items-center px-2 py-1.5 bg-slate-50 dark:bg-slate-900 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100 dark:border-slate-800">
-              <div className="w-6"></div>
-              <div className="flex-1">Producto</div>
-              <div className="w-16 text-right">Unit.</div>
-              <div className="w-20 text-center">Cant.</div>
-              <div className="w-16 text-right">Sub.</div>
+            <div className="grid grid-cols-[1fr_100px_140px_120px] gap-x-2 sm:gap-x-4 md:gap-x-8 items-center pl-0 pr-2 py-1.5 bg-slate-50 dark:bg-slate-900 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100 dark:border-slate-800">
+              <div><span className="sr-only">Producto</span></div>
+              <div className="text-center px-3">Unit.</div>
+              <div className="text-center px-3">Cant.</div>
+              <div className="text-right px-3">Sub.</div>
             </div>
           )}
 
           {carrito.map((p) => (
             <div
               key={p.lineId}
-              className={`flex items-center px-2 py-1 border-b border-slate-200 dark:border-slate-700 last:border-0 hover:bg-teal-50/30 transition-all ${p.id === lastAddedProductId ? 'animate-subtle-glow bg-teal-50' : ''}`}
-            >
-              <button
-                onClick={() => eliminarDelCarrito(p.lineId)}
-                className="w-8 text-red-400 hover:text-red-600 active:text-red-700 font-black text-2xl transition-colors"
+              className={`grid grid-cols-[1fr_100px_140px_120px] gap-x-2 sm:gap-x-4 md:gap-x-8 items-center pl-0 pr-2 py-1 border-b border-slate-200 dark:border-slate-700 last:border-0 hover:bg-teal-50/30 transition-all ${p.id === lastAddedProductId ? 'animate-subtle-glow bg-teal-50' : ''}`}
               >
-                ×
-              </button>
+                <div className="min-w-0 flex items-center gap-2">
+                  <button
+                    onClick={() => eliminarDelCarrito(p.lineId)}
+                    className="text-red-400 hover:text-red-600 active:text-red-700 font-black text-lg w-5 h-5 flex items-center justify-center transition-colors"
+                  >
+                    ×
+                  </button>
+                  <p className="font-bold text-slate-700 dark:text-slate-200 text-[13px] truncate uppercase leading-none">
+                    {p.nombre_producto}
+                  </p>
+                </div>
 
-              <div className="flex-1 min-w-0 pr-4">
-                <p className="font-bold text-slate-700 dark:text-slate-200 text-[13px] truncate uppercase leading-none">
-                  {p.nombre_producto}
-                </p>
+              <div className="text-center px-3">
+                <p className="text-[12px] font-black text-slate-700 dark:text-slate-200 truncate">{Number(p.precio).toLocaleString("es-CL")}</p>
               </div>
 
-              <div className="w-16 text-right">
-                <p className="text-[10px] font-medium text-slate-400">{Number(p.precio).toLocaleString("es-CL")}</p>
-              </div>
-
-              <div className="w-20 flex justify-center">
+              <div className="flex justify-center">
                 {p.modo_venta === "monto" ? (
                   <button
                     onClick={() => { setModalEditarLinea(p); setModalEditarValor(String(p.precio)); }}
@@ -241,34 +236,51 @@ export default function Ventas({ userRol }) {
                     Monto
                   </button>
                 ) : (
-                  <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 h-5 overflow-hidden">
+                  <div className="flex items-center justify-center gap-2">
                     <button
-                      onClick={() => decrementarCantidad(p.lineId)}
-                      className="w-5 h-full flex items-center justify-center hover:bg-white text-slate-500 text-[10px]"
+                      onClick={() => ajustarCantidad(p.lineId, -5)}
+                      className="w-6 h-6 rounded-md bg-transparent hover:bg-red-50 text-slate-900 dark:text-white font-bold text-[12px] flex items-center justify-center transition-all active:scale-95"
+                      title="Restar 5"
                     >
-                      -
+                      {'<<'}
                     </button>
-                    <span className="w-6 text-center text-[12px] font-black text-slate-700 dark:text-slate-300">
-                      {p.cantidad}
-                    </span>
                     <button
-                      onClick={() => agregarAlCarrito(p, 1)}
-                      className="w-5 h-full flex items-center justify-center hover:bg-white text-slate-500 text-[10px]"
+                      onClick={() => ajustarCantidad(p.lineId, -1)}
+                      className="w-6 h-6 rounded-md bg-transparent hover:bg-red-50 text-slate-900 dark:text-white font-bold text-[12px] flex items-center justify-center transition-all active:scale-95"
+                      title="Restar 1"
                     >
-                      +
+                      {'<'}
+                    </button>
+                    <span className="w-8 text-center text-[13px] font-black text-slate-700 dark:text-slate-300 truncate">{p.cantidad}</span>
+                    <button
+                      onClick={() => ajustarCantidad(p.lineId, 1)}
+                      className="w-6 h-6 rounded-md bg-transparent hover:bg-emerald-50 text-slate-900 dark:text-white font-bold text-[12px] flex items-center justify-center transition-all active:scale-95"
+                      title="Sumar 1"
+                    >
+                      {'>'}
+                    </button>
+                    <button
+                      onClick={() => ajustarCantidad(p.lineId, 5)}
+                      className="w-6 h-6 rounded-md bg-transparent hover:bg-emerald-50 text-slate-900 dark:text-white font-bold text-[12px] flex items-center justify-center transition-all active:scale-95"
+                      title="Sumar 5"
+                    >
+                      {'>>'}
                     </button>
                   </div>
                 )}
               </div>
 
-              <div className="w-16 text-right">
+              <div className="text-right px-3">
                 <span className="text-[14px] font-black text-slate-900 dark:text-white">
                   {(p.precio * p.cantidad).toLocaleString("es-CL")}
                 </span>
               </div>
             </div>
           ))}
+
         </div>
+
+      
 
         {/* 🏁 ACCIÓN FINAL */}
         {carrito.length > 0 && (

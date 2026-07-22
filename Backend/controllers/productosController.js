@@ -111,24 +111,26 @@ exports.listProductos = async (req, res, next) => {
 exports.searchProductos = async (req, res, next) => {
   try {
     const nombre = req.params.nombre;
-    const productos = await Producto.findAll({
-      where: {
-        [Op.or]: [
-          {
-            nombre_producto: {
-              [Op.like]: `%${nombre}%`,
-            },
+    const limit = req.query.limit ? parseInt(req.query.limit, 10) : null;
+    const where = {
+      [Op.or]: [
+        {
+          nombre_producto: {
+            [Op.like]: `%${nombre}%`,
           },
-          {
-            codigo: {
-              [Op.like]: `%${nombre}%`,
-            },
+        },
+        {
+          codigo: {
+            [Op.like]: `%${nombre}%`,
           },
-        ],
-      },
-      limit: 20,
-      order: [["nombre_producto", "ASC"]],
-    });
+        },
+      ],
+    };
+
+    const findOptions = { where, order: [["nombre_producto", "ASC"]] };
+    if (limit && Number.isFinite(limit) && limit > 0) findOptions.limit = limit;
+
+    const productos = await Producto.findAll(findOptions);
     res.json(productos);
   } catch (error) {
     next(error);
