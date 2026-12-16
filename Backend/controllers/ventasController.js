@@ -20,7 +20,7 @@ exports.getVentasDetalladas = async (req, res, next) => {
       include: [
         { 
           model: Producto, 
-          attributes: ["nombre_producto", "codigo"] 
+          attributes: ["nombre_producto", "codigo", "precio_compra", "modo_venta"]
         },
         { 
           model: Venta, 
@@ -39,10 +39,13 @@ exports.getVentasDetalladas = async (req, res, next) => {
 
       return {
         id: item.id,
+        id_producto: item.id_producto,
         cantidad: item.cantidad,
         precio_unitario: item.precio_unitario,
         nombre_producto: item.Producto?.nombre_producto || 'Producto sin nombre',
         codigo: item.Producto?.codigo || 'S/C',
+        precio_compra: item.Producto?.precio_compra ?? null,
+        modo_venta: item.Producto?.modo_venta || null,
         fecha: ventaData.fecha,
         metodo_pago: ventaData.metodo_pago
       };

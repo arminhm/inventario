@@ -122,7 +122,12 @@ export default function BuscadorProducto({ modo: externalModo, setModo: setExter
       if (modo === "nombre" && nombre.length > 0) {
         try {
           const res = await api.get('/productos/buscar/' + encodeURIComponent(nombre));
-          setResultados(res.data);
+          const resultadosOrdenados = [...res.data].sort((a, b) => {
+            const aPorMonto = String(a.modo_venta || "").trim().toLowerCase() === "monto";
+            const bPorMonto = String(b.modo_venta || "").trim().toLowerCase() === "monto";
+            return Number(bPorMonto) - Number(aPorMonto);
+          });
+          setResultados(resultadosOrdenados);
         } catch {
           setResultados([]);
         }
