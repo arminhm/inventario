@@ -5,6 +5,13 @@ import { useInventario } from "../context/InventarioContext";
 
 const formateoPesos = (v) => "$" + Number(v || 0).toLocaleString("es-CL", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
+const obtenerFechaLocal = () => {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+};
+
 // 🔠 Normalizar nombre: Primera Mayúscula, el resto minúscula
 const normalizarNombre = (n) => {
   if (!n) return "Sistema";
@@ -20,8 +27,9 @@ export default function HistorialVentas() {
   const [errorConexion, setErrorConexion] = useState(false);
   const [seleccionados, setSeleccionados] = useState({}); // { idVenta: montoTotal }
   // 🆕 Nuevos estados para el filtro de fechas
-  const [fechaInicio, setFechaInicio] = useState(""); // Formato YYYY-MM-DD
-  const [fechaFin, setFechaFin] = useState("");     // Formato YYYY-MM-DD
+  const fechaHoy = obtenerFechaLocal();
+  const [fechaInicio, setFechaInicio] = useState(fechaHoy); // Formato YYYY-MM-DD
+  const [fechaFin, setFechaFin] = useState(fechaHoy);     // Formato YYYY-MM-DD
   const [modalDetalleVenta, setModalDetalleVenta] = useState(null); // Para mostrar el detalle de una venta
 
   // ⚙️ Estados para la gestión de carpetas (Subclases)
@@ -107,7 +115,7 @@ export default function HistorialVentas() {
     <div className="p-6 bg-brand-light dark:bg-slate-950 min-h-[calc(100vh-73px)] text-slate-900 dark:text-white transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
         
-        <div className="flex flex-col md:flex-row gap-4 mb-6 items-center">
+        <div className="flex flex-col md:flex-row gap-4 mb-6 items-center md:items-stretch">
           <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl flex justify-between items-center shadow-soft">
             <div>
@@ -128,19 +136,10 @@ export default function HistorialVentas() {
             {/* 📊 Botón Dashboard */}
             <button 
               onClick={() => navigate("/dashboard")}
-              className="bg-brand-blue-pastel hover:opacity-90 text-white font-bold px-5 py-2 rounded-xl transition-all active:scale-95 shadow-sm flex items-center gap-2 text-sm"
+              className="self-stretch bg-brand-blue-pastel hover:opacity-90 text-white font-bold px-5 py-4 rounded-2xl transition-all active:scale-95 shadow-sm flex items-center justify-center gap-2 text-base"
             >
-              <span>Gráficas</span>
+              <span>Vizualizaciones</span>
               <span className="text-base">📊</span>
-            </button>
-
-            {/* 📊 Botón BI Reporte */}
-            <button 
-              onClick={() => navigate("/reporte-bi")}
-              className="bg-brand-blue-pastel hover:opacity-90 text-white font-bold px-5 py-2 rounded-xl transition-all active:scale-95 shadow-sm flex items-center gap-2 text-sm"
-            >
-              <span>BI Reporte</span>
-              <span className="text-base">📈</span>
             </button>
             {/* ⚙️ Botón Tuerca (Gestión de Carpetas) */}
             <button
